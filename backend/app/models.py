@@ -162,6 +162,8 @@ class BankTransaction(Base):
     is_card      = Column(Boolean, nullable=False, default=False)
     # Lignes suivantes du libellé de la banque, quand elles disent quelque chose (motif, détail d'une échéance)
     detail        = Column(String, nullable=True)
+    # Note libre du couple (« Canapé, 2e échéance sur 4 ») : la banque ne dit pas à qui va un prélèvement PayPal
+    note          = Column(String, nullable=True)
     # Paiement par carte : 4 derniers chiffres et vraie date d'achat (la banque enregistre 1 à 3 jours plus tard)
     card_last4    = Column(String, nullable=True)
     purchase_date = Column(String, nullable=True)

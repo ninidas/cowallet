@@ -82,7 +82,9 @@ class ImportTransactionsRequest(BaseModel):
     transactions: List[TransactionImportItem]
 
 class CategorizeRequest(BaseModel):
+    # Champs absents de la requête : inchangés (la catégorie et la note s'enregistrent séparément)
     category: Optional[Annotated[str, Field(max_length=60)]] = None
+    note:     Optional[Annotated[str, Field(max_length=200)]] = None
 
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
@@ -352,6 +354,7 @@ def get_month_transactions(
             "card_last4":    tx.card_last4,
             "card_owner":    owners.get(tx.card_last4 or ""),
             "purchase_date": tx.purchase_date,
+            "note":          tx.note,
         }
         for tx in txs
     ]
@@ -371,11 +374,15 @@ def categorize_transaction(
     ).first()
     if not tx:
         raise HTTPException(status_code=404, detail="Transaction not found")
-    tx.category = body.category
+    sent = body.model_fields_set
+    if "note" in sent:
+        tx.note = (body.note or "").strip() or None
     # Les autres transactions du même commerçant encore sans catégorie suivent (« EPICERIE CENTRE » une fois pour toutes)
     also = 0
     key = bank_sync.merchant_key(tx.description)
-    if body.category and key:
+    if "category" in sent:
+        tx.category = body.category
+    if "category" in sent and body.category and key:
         for other in db.query(models.BankTransaction).filter(
             models.BankTransaction.month_id.in_(group_month_ids),
             models.BankTransaction.category.is_(None),
@@ -385,7 +392,7 @@ def categorize_transaction(
                 other.category = body.category
                 also += 1
     db.commit()
-    return {"id": tx.id, "category": tx.category, "also_categorized": also}
+    return {"id": tx.id, "category": tx.category, "note": tx.note, "also_categorized": also}
 
 
 @router.delete("/transactions/{tx_id}", status_code=204)

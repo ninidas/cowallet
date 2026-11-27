@@ -36,7 +36,7 @@ def search(q: str = "", db: Session = Depends(get_db), group: models.Group = Dep
 
     txs = [
         t for t in db.query(models.BankTransaction).filter(models.BankTransaction.month_id.in_(months)).all()
-        if needle in _fold(t.description) or needle in _fold(t.category or "")
+        if needle in _fold(t.description) or needle in _fold(t.category or "") or needle in _fold(t.note or "")
     ]
     txs.sort(key=lambda t: t.date, reverse=True)
 
@@ -46,7 +46,7 @@ def search(q: str = "", db: Session = Depends(get_db), group: models.Group = Dep
             "month_id": c.month_id, "month_label": months[c.month_id].label,
         } for c in charges[:LIMIT]],
         "transactions": [{
-            "id": t.id, "description": t.description, "amount": t.amount, "date": t.date, "category": t.category,
+            "id": t.id, "description": t.description, "amount": t.amount, "date": t.date, "category": t.category, "note": t.note,
             "month_id": t.month_id, "month_label": months[t.month_id].label,
         } for t in txs[:LIMIT]],
         "total": len(charges) + len(txs),

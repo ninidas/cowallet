@@ -117,33 +117,50 @@ describe('TransactionSheet', () => {
   const tx = { id: 7, description: 'PRLV SEPA Boulangerie du coin', amount: 12.4, date: '2026-09-15', category: null }
 
   it('libellé, date, nature et montant ; une catégorie se choisit d\'un appui', () => {
-    const onPick = vi.fn()
-    render(<TransactionSheet tx={tx} categories={categories} onPick={onPick} onDelete={() => {}} onClose={() => {}} t={t} />)
+    const onSave = vi.fn()
+    render(<TransactionSheet tx={tx} categories={categories} onSave={onSave} onDelete={() => {}} onClose={() => {}} t={t} />)
     expect(screen.getByText('Boulangerie du coin')).toBeInTheDocument()
     expect(screen.getByText('mardi 15 septembre · Prélèvement')).toBeInTheDocument()
     expect(screen.getByText('12,40 €')).toBeInTheDocument()
     expect(screen.getByText(/suivront le même choix/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('radio', { name: 'Maison' }))
-    expect(onPick).toHaveBeenCalledWith('Maison')
+    expect(onSave).toHaveBeenCalledWith({ category: 'Maison' })
   })
 
   it('retoucher la catégorie choisie la retire', () => {
-    const onPick = vi.fn()
-    render(<TransactionSheet tx={{ ...tx, category: 'Courses' }} categories={categories} onPick={onPick} onDelete={() => {}} onClose={() => {}} t={t} />)
+    const onSave = vi.fn()
+    render(<TransactionSheet tx={{ ...tx, category: 'Courses' }} categories={categories} onSave={onSave} onDelete={() => {}} onClose={() => {}} t={t} />)
     expect(screen.getByRole('radio', { name: 'Courses' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.queryByText(/suivront le même choix/)).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('radio', { name: 'Courses' }))
-    expect(onPick).toHaveBeenCalledWith(null)
+    expect(onSave).toHaveBeenCalledWith({ category: null })
+  })
+
+  it('la note part avec la catégorie choisie, ou seule à la fermeture ; inchangée, rien n\'est envoyé', () => {
+    const onSave = vi.fn(), onClose = vi.fn()
+    const { unmount } = render(<TransactionSheet tx={tx} categories={categories} onSave={onSave} onDelete={() => {}} onClose={onClose} t={t} />)
+    fireEvent.change(screen.getByLabelText('Note'), { target: { value: '  Canapé, échéance 2 sur 4 ' } })
+    fireEvent.click(screen.getByRole('radio', { name: 'Maison' }))
+    expect(onSave).toHaveBeenLastCalledWith({ category: 'Maison', note: 'Canapé, échéance 2 sur 4' })
+    unmount()
+
+    render(<TransactionSheet tx={{ ...tx, note: 'Canapé' }} categories={categories} onSave={onSave} onDelete={() => {}} onClose={onClose} t={t} />)
+    expect(screen.getByLabelText('Note')).toHaveValue('Canapé')
+    fireEvent.keyDown(screen.getByLabelText('Note'), { key: 'Enter' })
+    expect(onClose).toHaveBeenCalledTimes(1)
+    fireEvent.change(screen.getByLabelText('Note'), { target: { value: ' ' } })
+    fireEvent.keyDown(screen.getByLabelText('Note'), { key: 'Enter' })
+    expect(onSave).toHaveBeenLastCalledWith({ note: null })
   })
 
   it('un remboursement s\'affiche en positif', () => {
-    render(<TransactionSheet tx={{ ...tx, amount: -8 }} categories={categories} onPick={() => {}} onDelete={() => {}} onClose={() => {}} t={t} />)
+    render(<TransactionSheet tx={{ ...tx, amount: -8 }} categories={categories} onSave={() => {}} onDelete={() => {}} onClose={() => {}} t={t} />)
     expect(screen.getByText('+8,00 €')).toHaveClass('text-emerald-600')
   })
 
   it('suppression en deux touches', () => {
     const onDelete = vi.fn()
-    render(<TransactionSheet tx={tx} categories={categories} onPick={() => {}} onDelete={onDelete} onClose={() => {}} t={t} />)
+    render(<TransactionSheet tx={tx} categories={categories} onSave={() => {}} onDelete={onDelete} onClose={() => {}} t={t} />)
     fireEvent.click(screen.getByText('Supprimer la transaction'))
     expect(onDelete).not.toHaveBeenCalled()
     fireEvent.click(screen.getByText('Confirmer : supprimer la transaction'))

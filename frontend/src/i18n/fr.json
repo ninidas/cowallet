@@ -141,6 +141,7 @@
     "tx_card": "Carte",
     "tx_debit": "Prélèvement",
     "category": "Catégorie",
+    "tx_note": "Note",
     "same_merchant_hint": "Les autres achats chez ce commerçant encore sans catégorie suivront le même choix.",
     "confirm_delete_tx": "Confirmer : supprimer la transaction",
     "by_category": "Prévu vs réel par catégorie",

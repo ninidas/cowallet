@@ -45,6 +45,7 @@ with engine.connect() as _conn:
     for ddl in ("ALTER TABLE bank_transactions ADD COLUMN detail VARCHAR",
                 "ALTER TABLE bank_transactions ADD COLUMN card_last4 VARCHAR",
                 "ALTER TABLE bank_transactions ADD COLUMN purchase_date VARCHAR",
+                "ALTER TABLE bank_transactions ADD COLUMN note VARCHAR",
                 "ALTER TABLE users ADD COLUMN card_digits VARCHAR",
                 "ALTER TABLE users ADD COLUMN notif_partner BOOLEAN NOT NULL DEFAULT 1",
                 "ALTER TABLE users ADD COLUMN notif_bank BOOLEAN NOT NULL DEFAULT 1",

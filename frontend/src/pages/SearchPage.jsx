@@ -113,6 +113,7 @@ export default function SearchPage() {
                     {dot(tx.category)}
                     <span className="flex-1 min-w-0">
                       <span className="block text-sm font-medium text-slate-900 truncate">{tx.description}</span>
+                      {tx.note && <span className="block text-xs font-medium text-violet-700 truncate">{tx.note}</span>}
                       <span className="block text-xs text-slate-500 truncate">
                         {fmtDate(tx.date)} · {tx.category ?? t('search.uncategorized')}
                       </span>

@@ -141,6 +141,7 @@
     "tx_card": "Card",
     "tx_debit": "Direct debit",
     "category": "Category",
+    "tx_note": "Note",
     "same_merchant_hint": "Other uncategorised purchases from this merchant will follow the same choice.",
     "confirm_delete_tx": "Confirm: delete the transaction",
     "by_category": "Planned vs actual by category",

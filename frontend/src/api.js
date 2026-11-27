@@ -154,7 +154,9 @@ export const api = {
   importTransactions:   (data)        => request('/bank/transactions/import', { method: 'POST', body: JSON.stringify(data) })
                                           .then(r => { invalidate('months', 'stats') ; return r }),
   getMonthTransactions: (mid)         => request(`/bank/months/${mid}/transactions`),
-  categorizeTransaction:(id, cat)     => request(`/bank/transactions/${id}`, { method: 'PATCH', body: JSON.stringify({ category: cat }) })
+  categorizeTransaction:(id, cat)     => api.updateTransaction(id, { category: cat }),
+  // Seuls les champs envoyés changent : { category }, { note } ou les deux
+  updateTransaction:    (id, fields)  => request(`/bank/transactions/${id}`, { method: 'PATCH', body: JSON.stringify(fields) })
                                           .then(r => { invalidate('months', 'stats') ; return r }),
   deleteTransaction:    (id)          => request(`/bank/transactions/${id}`, { method: 'DELETE' })
                                           .then(r => { invalidate('months', 'stats') ; return r }),

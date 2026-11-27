@@ -41,9 +41,10 @@ export default function TransactionsTab({ monthId, month, bva, onBvaChange, onUn
 
   useEffect(() => { load() }, [load])
 
-  async function handleCategorize(tx, category) {
+  // fields : { category }, { note } ou les deux (la fenêtre envoie la note seulement si elle a changé)
+  async function handleSave(tx, fields) {
     setOpenTx(null)
-    await api.categorizeTransaction(tx.id, category)
+    await api.updateTransaction(tx.id, fields)
     await load()
   }
 
@@ -164,6 +165,12 @@ export default function TransactionsTab({ monthId, month, bva, onBvaChange, onUn
                     <span className="flex-1 min-w-0 space-y-1.5">
                       <span className="block text-sm font-semibold text-slate-800 leading-snug break-words">{txLabel(tx.description)}</span>
                       {tx.detail && <span className="block text-xs text-slate-500 -mt-1 break-words">{tx.detail}</span>}
+                      {tx.note && (
+                        <span className="flex items-start gap-1 text-xs font-medium text-violet-700 -mt-1 break-words">
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5 mt-px shrink-0" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M16.5 4.5l3 3L8 19H5v-3L16.5 4.5z" /></svg>
+                          <span className="min-w-0">{tx.note}</span>
+                        </span>
+                      )}
                       <span className="flex items-center gap-2 flex-wrap">
                         <span className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-xs font-semibold border ${tx.category ? 'bg-slate-50 border-slate-200 text-slate-700' : 'bg-amber-50 border-amber-300 text-amber-800'}`}>
                           <span className="w-2 h-2 rounded-full" style={{ backgroundColor: tx.category ? (cat?.color ?? '#94a3b8') : '#f59e0b' }} />
@@ -195,7 +202,7 @@ export default function TransactionsTab({ monthId, month, bva, onBvaChange, onUn
 
       <TransactionSheet tx={openTx} categories={categories} t={t}
         onClose={() => setOpenTx(null)}
-        onPick={cat => handleCategorize(openTx, cat)}
+        onSave={fields => handleSave(openTx, fields)}
         onDelete={() => handleDelete(openTx)} />
     </div>
   )

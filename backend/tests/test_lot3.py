@@ -195,3 +195,22 @@ def test_paypal_never_gets_a_guessed_category(client, db, monkeypatch):
     client.patch(f"/api/bank/transactions/{a.id}", json={"category": "Maison"}, headers=headers(token))
     got = {t.saltedge_id: t.category for t in db.query(models.BankTransaction)}
     assert got["pp2"] is None and got["pp3"] is None and got["epicerie"] is None
+
+
+def test_note_is_saved_apart_from_category_and_searchable(client, db):
+    token, g, (oct_,) = _setup(client, db)
+    a = _tx(db, oct_, "pp1", "PRLV SEPA PayPal (Europe", category="Maison")
+    b = _tx(db, oct_, "pp2", "PRLV SEPA PayPal (Europe")
+    r = client.patch(f"/api/bank/transactions/{a.id}", json={"note": "  Canapé, échéance 2/4 "}, headers=headers(token))
+    assert r.status_code == 200 and r.json()["note"] == "Canapé, échéance 2/4" and r.json()["category"] == "Maison"
+    client.patch(f"/api/bank/transactions/{a.id}", json={"category": "Autre"}, headers=headers(token))
+    db.expire_all()
+    assert (a.note, a.category, b.note) == ("Canapé, échéance 2/4", "Autre", None)   # jamais recopiée
+    tx = client.get(f"/api/bank/months/{oct_.id}/transactions", headers=headers(token)).json()
+    assert {t["id"]: t["note"] for t in tx} == {a.id: "Canapé, échéance 2/4", b.id: None}
+    found = client.get("/api/search", params={"q": "canape"}, headers=headers(token)).json()["transactions"]
+    assert [t["note"] for t in found] == ["Canapé, échéance 2/4"]
+    client.patch(f"/api/bank/transactions/{a.id}", json={"note": "  "}, headers=headers(token))
+    db.expire_all()
+    assert a.note is None and a.category == "Autre"
+    assert client.patch(f"/api/bank/transactions/{a.id}", json={"note": "x" * 201}, headers=headers(token)).status_code == 422
