@@ -201,6 +201,13 @@ All variables are optional. The app runs without any of them.
 - **Push** - Web Push API, VAPID (pywebpush), compatible iOS 16.4+ and Android
 - **Proxy** - nginx
 
+## Stay updated & get involved
+
+- **Get notified of new versions**: click **Watch › Custom › Releases** at the top of this page. Using the `ghcr.io/ninidas/cowallet` image from the Quick Start, you get each update with a simple `docker compose pull && docker compose up -d`.
+- **Found a bug or have an idea?** Open an [issue](https://github.com/ninidas/cowallet/issues): it helps everyone, rather than a change that stays on your own copy.
+- **Questions, setups, feedback**: share them in [Discussions](https://github.com/ninidas/cowallet/discussions).
+- **Using CoWallet?** A ⭐ helps other couples find it.
+
 ## License
 
 AGPL-3.0 - see [LICENSE](LICENSE)
