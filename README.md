@@ -4,9 +4,18 @@
   <img src="docs/logo.png" alt="CoWallet" width="120" />
 </p>
 
-Most finance apps are built for one person. CoWallet is built for two. A self-hosted shared dashboard to track expenses, plan ahead, and stay aligned on your budget.
+**Most finance apps are built for one person. CoWallet is built for two.** You plan the month's shared expenses together, it tells each of you how much to transfer to the joint account, then your bank transactions come in on their own, already sorted, so you always know where you stand.
 
 *An open source, Docker-deployable expense tracker for couples. Budget planning, bank sync, and real-time notifications. Installable on iOS and Android.*
+
+## Why CoWallet
+
+- **Built around the joint account**: list the month's shared charges, get each person's transfer with your split (50/50, 60/40…). Recurring charges and instalments carry over on their own.
+- **Your bank does the data entry**: with bank sync on, new transactions arrive every morning and are categorized as they come in, learning from your past choices. Correct one, and the next payment at that merchant follows. PayPal and transfers are left for you to sort.
+- **Always know where you stand**: planned vs actual, category by category, updated after each import. Tap a category to see its transactions. An alert tells you when you go over.
+- **The context your bank leaves out**: who paid (from each card's last 4 digits), the real purchase date, loan instalment details, and your own notes on any transaction, found by search.
+- **Budgets that follow reality**: when you start a new month, categories you keep going over are flagged with what you actually spent. You set the new amount.
+- **Your data stays with you**: self-hosted, one container, SQLite. No telemetry, no account with us (see [Privacy](#privacy)).
 
 ## Features
 
@@ -31,6 +40,7 @@ Most finance apps are built for one person. CoWallet is built for two. A self-ho
 - **Auto-categorization** - transactions are categorized from past imports, recognizing the same merchant across stores (never for PayPal or bank transfers, where each payment can be for something different)
 - **Full bank label** - payment reason, loan instalment breakdown, real purchase date, and who paid (from each person's card's last 4 digits)
 - **Budget vs actual** - compare planned charges against real spending, category by category
+- **Filter by category** - in a month's transactions, tap a category to see only its transactions, with their total against the plan
 - **Budgets to adjust** - when a new month is created, categories that went over budget in at least 2 of the last 3 months are flagged with their average spending; you pick the new amount yourself
 - **Transaction notes** - add a note to any bank transaction for what the bank label does not say (who a PayPal debit went to, which instalment), found by search
 - **Access reminder** - banks cut the access after 90 to 180 days: you are reminded before it expires
@@ -153,6 +163,16 @@ Push notifications are supported on mobile (iOS and Android). To receive them, i
 | **Bank** | New transactions after the morning import, failed import, bank access about to expire |
 | **Over budget** | The first time in a month that actual spending goes over the plan, in total or in a category (checked after each import) |
 | **Reminder on the 28th** | Next month doesn't exist yet |
+
+## Privacy
+
+CoWallet sends no telemetry and needs no account outside your own server. All data stays in the `/data` volume. The only outside services are:
+
+| Service | Used for | When |
+|---------|----------|------|
+| [Enable Banking](https://enablebanking.com) | Reading your bank transactions | Only if you turn on bank sync |
+| Browser push services (Apple, Google, Mozilla) | Delivering notifications | Only on devices where notifications are on |
+| Google Fonts | Loading the interface font | Each time the app is opened |
 
 ## Configuration
 
