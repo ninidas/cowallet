@@ -161,6 +161,7 @@ export const api = {
   deleteTransaction:    (id)          => request(`/bank/transactions/${id}`, { method: 'DELETE' })
                                           .then(r => { invalidate('months', 'stats') ; return r }),
   getBudgetVsActual:    (mid)         => request(`/bank/months/${mid}/budget-vs-actual?_=${Date.now()}`),
+  getBudgetSuggestions: (mid)         => request(`/bank/months/${mid}/budget-suggestions?_=${Date.now()}`),
 
   getVapidPublicKey:   ()     => request('/push/vapid-public'),
   subscribePush:       (data) => request('/push/subscribe',   { method: 'POST',   body: JSON.stringify(data) }),

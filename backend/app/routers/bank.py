@@ -470,3 +470,71 @@ def budget_vs_actual(
         "first_date": min((tx.date for tx in txs), default=None),
         "last_date": max((tx.date for tx in txs), default=None),
     }
+
+
+SUGGEST_LOOKBACK = 3      # mois précédents regardés
+SUGGEST_MIN_OVER = 2      # dont au moins 2 au-dessus du budget de leur mois
+
+
+def _cat_sums(rows) -> dict:
+    out: dict[str, float] = {}
+    for r in rows:
+        if r.category:
+            out[r.category] = out.get(r.category, 0.0) + r.amount
+    return out
+
+
+@router.get("/months/{month_id}/budget-suggestions")
+def budget_suggestions(
+    month_id: int,
+    db:    Session       = Depends(get_db),
+    group: models.Group  = Depends(get_current_group),
+):
+    """Catégories dont le réel dépasse le budget dans au moins 2 des 3 derniers mois importés, et dont la moyenne
+    dépasse encore le budget du mois. La moyenne est un repère : le nouveau budget, c'est le couple qui le choisit.
+    Un mois exceptionnel seul ne déclenche rien."""
+    month = db.query(models.Month).filter_by(id=month_id, group_id=group.id).first()
+    if not month:
+        raise HTTPException(status_code=404, detail="Month not found")
+
+    earlier = db.query(models.Month).filter_by(group_id=group.id).filter(
+        (models.Month.year < month.year) |
+        ((models.Month.year == month.year) & (models.Month.month < month.month))
+    ).order_by(models.Month.year.desc(), models.Month.month.desc()).all()
+    # Seuls les mois avec des opérations importées disent ce qui a vraiment été dépensé
+    history = [m for m in earlier if m.bank_transactions][:SUGGEST_LOOKBACK]
+    if len(history) < SUGGEST_MIN_OVER:
+        return {"rows": []}
+    history.reverse()   # du plus ancien au plus récent, pour l'affichage
+
+    planned = _cat_sums(month.charges)
+    past = [(m, _cat_sums(m.charges), _cat_sums(m.bank_transactions)) for m in history]
+    cat_meta = {c.name: c for c in db.query(models.Category).filter_by(group_id=group.id).all()}
+
+    rows = []
+    for cat, budget in planned.items():
+        if budget <= 0:
+            continue
+        actuals = [a.get(cat, 0.0) for _, _, a in past]
+        over = sum(1 for _, b, a in past
+                   if a.get(cat, 0.0) > b.get(cat, 0.0) * 1.1 and a.get(cat, 0.0) - b.get(cat, 0.0) >= 20)
+        average = sum(actuals) / len(actuals)
+        if over < SUGGEST_MIN_OVER or average <= budget * 1.1 or average - budget < 20:
+            continue
+        # Le changement ira sur la plus grosse dépense simple de la catégorie (« Courses »), jamais sur un paiement en plusieurs fois
+        target = max((c for c in month.charges if c.category == cat and c.installments_total <= 1),
+                     key=lambda c: c.amount, default=None)
+        meta = cat_meta.get(cat)
+        rows.append({
+            "category":     cat,
+            "color":        meta.color if meta else "#94a3b8",
+            "budget":       round(budget, 2),
+            "average":      round(average, 2),
+            "months":       [{"label": m.label, "year": m.year, "month": m.month, "budget": round(b.get(cat, 0.0), 2), "actual": round(a.get(cat, 0.0), 2)}
+                             for m, b, a in past],
+            "charge_id":    target.id if target else None,
+            "charge_label": target.label if target else None,
+            "charge_amount": target.amount if target else None,
+        })
+    rows.sort(key=lambda r: r["average"] - r["budget"], reverse=True)
+    return {"rows": rows}

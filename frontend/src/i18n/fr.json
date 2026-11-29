@@ -135,6 +135,17 @@
     "btn_loading": "Création…"
   },
   "month_detail": {
+    "sugg_title": "Budgets à ajuster ?",
+    "sugg_hint": "Dépensé ces derniers mois, au-dessus du budget prévu :",
+    "sugg_planned": "Prévu",
+    "sugg_average": "moyenne",
+    "sugg_adjust": "Ajuster",
+    "sugg_new_budget": "Nouveau budget {{category}}",
+    "sugg_save": "Valider",
+    "sugg_cancel": "Annuler",
+    "sugg_ignore": "Ignorer",
+    "sugg_done": "{{category}} : budget fixé à {{amount}}",
+    "sugg_error": "Le budget n'a pas pu être modifié, réessayez",
     "tx_load_error": "Impossible de charger les transactions",
     "tx_card_of": "Carte de {{name}}",
     "one_off": "Ce mois seulement",

@@ -31,6 +31,8 @@ Most finance apps are built for one person. CoWallet is built for two. A self-ho
 - **Auto-categorization** - transactions are categorized from past imports, recognizing the same merchant across stores (never for PayPal or bank transfers, where each payment can be for something different)
 - **Full bank label** - payment reason, loan instalment breakdown, real purchase date, and who paid (from each person's card's last 4 digits)
 - **Budget vs actual** - compare planned charges against real spending, category by category
+- **Budgets to adjust** - when a new month is created, categories that went over budget in at least 2 of the last 3 months are flagged with their average spending; you pick the new amount yourself
+- **Transaction notes** - add a note to any bank transaction for what the bank label does not say (who a PayPal debit went to, which instalment), found by search
 - **Access reminder** - banks cut the access after 90 to 180 days: you are reminded before it expires
 
 ### History & Analytics

@@ -16,6 +16,7 @@ import TransactionsTab from '../components/month/TransactionsTab'
 import ChargeOptionsSheet from '../components/month/ChargeOptionsSheet'
 import DeleteMonthSheet from '../components/month/DeleteMonthSheet'
 import DeleteChargeSheet from '../components/month/DeleteChargeSheet'
+import BudgetSuggestions from '../components/month/BudgetSuggestions'
 
 // ── Main page ──────────────────────────────────────────────────────────────────
 export default function MonthDetailPage() {
@@ -211,6 +212,11 @@ export default function MonthDetailPage() {
               onImport={() => navigate(`/bank/import/${id}`)}
               t={t}
             />
+          )}
+
+          {/* Mois pas encore commencé (aucune opération importée) : budgets à revoir d'après les mois passés */}
+          {activeTab === 'charges' && bva && !bva.has_transactions && !suiviMode && (
+            <BudgetSuggestions month={month} onApplied={load} />
           )}
 
           {activeTab === 'charges' && (

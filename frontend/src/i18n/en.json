@@ -135,6 +135,17 @@
     "btn_loading": "Creating..."
   },
   "month_detail": {
+    "sugg_title": "Budgets to adjust?",
+    "sugg_hint": "Spent in recent months, above the planned budget:",
+    "sugg_planned": "Planned",
+    "sugg_average": "average",
+    "sugg_adjust": "Adjust",
+    "sugg_new_budget": "New {{category}} budget",
+    "sugg_save": "Save",
+    "sugg_cancel": "Cancel",
+    "sugg_ignore": "Dismiss",
+    "sugg_done": "{{category}}: budget set to {{amount}}",
+    "sugg_error": "The budget could not be changed, try again",
     "tx_load_error": "Couldn't load the transactions",
     "tx_card_of": "{{name}}'s card",
     "one_off": "This month only",
