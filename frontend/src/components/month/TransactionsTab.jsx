@@ -21,6 +21,14 @@ export default function TransactionsTab({ monthId, month, bva, onBvaChange, onUn
   const [armedAll, confirmAll]     = useArm()
   const [searchParams, setSearchParams] = useSearchParams()
   const autoCount = parseInt(searchParams.get('auto') || '0')
+  // Catégorie filtrée, gardée dans l'adresse (retour arrière, rafraîchissement) ; changer de mois la retire
+  const cat = searchParams.get('cat')
+
+  function selectCat(name) {
+    const p = new URLSearchParams(searchParams)
+    if (name) { p.set('cat', name); p.set('tab', 'transactions') } else p.delete('cat')
+    setSearchParams(p, { replace: true })
+  }
 
   const load = useCallback(async () => {
     try {
@@ -79,7 +87,11 @@ export default function TransactionsTab({ monthId, month, bva, onBvaChange, onUn
   )
 
   const todo = transactions.filter(tx => !tx.category).length
-  const shown = filter === 'todo' ? transactions.filter(tx => !tx.category) : transactions
+  const shown = cat ? transactions.filter(tx => tx.category === cat)
+    : filter === 'todo' ? transactions.filter(tx => !tx.category) : transactions
+  const catRow   = cat ? bva?.rows.find(r => r.category === cat) : null
+  const catTotal = Math.round(shown.reduce((s, tx) => s + tx.amount, 0) * 100) / 100
+  const catColor = cat ? (categoriesMap.get(cat)?.color ?? '#94a3b8') : null
   // Regroupées par jour, le plus récent en premier (la liste arrive déjà triée)
   const days = []
   for (const tx of [...shown].sort((a, b) => txDay(b).localeCompare(txDay(a)))) {
@@ -100,7 +112,9 @@ export default function TransactionsTab({ monthId, month, bva, onBvaChange, onUn
               {t('month_detail.hide_by_category')}
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.4} stroke="currentColor" className="w-4 h-4" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 15l6-6 6 6" /></svg>
             </button>
-            <BudgetVsActualCard bva={bva} />
+            <BudgetVsActualCard bva={bva} selected={cat}
+              onSelect={name => { setFilter('all'); selectCat(name === cat ? null : name); setShowBva(false) }}
+              onSelectTodo={() => { setFilter('todo'); selectCat(null); setShowBva(false) }} />
           </div>
         ) : (
           <button onClick={() => setShowBva(true)} className="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center gap-3 text-left active:bg-slate-50 transition">
@@ -122,16 +136,24 @@ export default function TransactionsTab({ monthId, month, bva, onBvaChange, onUn
       )}
 
       {/* Filtre et import */}
-      <div className="flex items-center gap-2">
-        <div role="group" aria-label={t('month_detail.filter')} className="flex-1 flex gap-2 min-w-0">
-          <button onClick={() => setFilter('all')} aria-pressed={filter === 'all'}
-            className={`h-10 px-3.5 rounded-full text-sm font-semibold whitespace-nowrap transition ${filter === 'all' ? 'bg-slate-800 text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
+      <div className="flex items-start gap-2">
+        <div role="group" aria-label={t('month_detail.filter')} className="flex-1 flex flex-wrap gap-2 min-w-0">
+          <button onClick={() => { setFilter('all'); selectCat(null) }} aria-pressed={filter === 'all' && !cat}
+            className={`h-10 px-3.5 rounded-full text-sm font-semibold whitespace-nowrap transition ${filter === 'all' && !cat ? 'bg-slate-800 text-white' : 'bg-white border border-slate-200 text-slate-600'}`}>
             {t('month_detail.filter_all', { count: transactions.length })}
           </button>
           {todo > 0 && (
-            <button onClick={() => setFilter(filter === 'todo' ? 'all' : 'todo')} aria-pressed={filter === 'todo'}
-              className={`h-10 px-3.5 rounded-full text-sm font-semibold whitespace-nowrap transition ${filter === 'todo' ? 'bg-amber-500 text-white' : 'bg-amber-50 border border-amber-300 text-amber-800'}`}>
+            <button onClick={() => { setFilter(filter === 'todo' ? 'all' : 'todo'); selectCat(null) }} aria-pressed={filter === 'todo' && !cat}
+              className={`h-10 px-3.5 rounded-full text-sm font-semibold whitespace-nowrap transition ${filter === 'todo' && !cat ? 'bg-amber-500 text-white' : 'bg-amber-50 border border-amber-300 text-amber-800'}`}>
               {t('month_detail.filter_todo', { count: todo })}
+            </button>
+          )}
+          {cat && (
+            <button onClick={() => selectCat(null)} aria-label={t('month_detail.filter_cat_clear', { category: cat })}
+              className="h-10 max-w-full px-3.5 rounded-full text-sm font-semibold bg-violet-600 text-white inline-flex items-center gap-1.5 transition active:bg-violet-700">
+              <span className="w-2.5 h-2.5 rounded-full ring-2 ring-white/80 shrink-0" style={{ backgroundColor: catColor }} />
+              <span className="truncate">{cat}</span>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.6} stroke="currentColor" className="w-3.5 h-3.5 shrink-0" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           )}
         </div>
@@ -143,10 +165,25 @@ export default function TransactionsTab({ monthId, month, bva, onBvaChange, onUn
         </button>
       </div>
 
+      {/* Catégorie filtrée : combien, et où on en est par rapport au prévu */}
+      {cat && transactions.length > 0 && (
+        <p className="px-1 text-sm text-slate-600 tabular-nums">
+          {t('month_detail.cat_count', { count: shown.length })}
+          {' · '}
+          <span className={`font-bold ${catRow && catRow.budget > 0 && catTotal > catRow.budget ? 'text-red-600' : 'text-slate-800'}`}>{fmt(catTotal)}</span>
+          {' '}
+          {catRow && catRow.budget > 0 ? t('month_detail.cat_planned', { planned: fmt(catRow.budget) }) : t('month_detail.cat_unplanned')}
+        </p>
+      )}
+
       {transactions.length === 0 ? (
         <div className="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-200">
           <p className="font-semibold text-slate-700 mb-1">{t('month_detail.no_transactions')}</p>
           <p className="text-slate-500 text-sm">{t('month_detail.no_transactions_hint')}</p>
+        </div>
+      ) : cat && shown.length === 0 ? (
+        <div className="bg-white rounded-2xl p-6 text-center border border-dashed border-slate-200">
+          <p className="text-sm text-slate-600">{t('month_detail.cat_empty', { category: cat })}</p>
         </div>
       ) : (
         days.map(day => (
