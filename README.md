@@ -208,6 +208,10 @@ All variables are optional. The app runs without any of them.
 - **Questions, setups, feedback**: share them in [Discussions](https://github.com/ninidas/cowallet/discussions).
 - **Using CoWallet?** A ⭐ helps other couples find it.
 
+## Name and logo
+
+Forks are welcome under the AGPL. If you distribute a modified version, please give it a different name and logo, so people can tell it apart from the original CoWallet. The license covers the code, not the CoWallet name or logo.
+
 ## License
 
 AGPL-3.0 - see [LICENSE](LICENSE)
