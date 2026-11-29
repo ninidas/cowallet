@@ -66,10 +66,14 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/cowallet-homepage.png" alt="My months" width="24%" />
-  <img src="docs/cowallet-monthly-page.png" alt="Month detail" width="24%" />
-  <img src="docs/cowallet-history.png" alt="History" width="24%" />
-  <img src="docs/cowallet-categories.png" alt="History by category" width="24%" />
+  <img src="docs/cowallet-homepage.png" alt="My months" width="32%" />
+  <img src="docs/cowallet-monthly-page.png" alt="Month detail" width="32%" />
+  <img src="docs/cowallet-transactions.png" alt="Bank transactions: categorized, who paid, notes" width="32%" />
+</p>
+<p align="center">
+  <img src="docs/cowallet-budgets.png" alt="Budgets to adjust" width="32%" />
+  <img src="docs/cowallet-history.png" alt="History" width="32%" />
+  <img src="docs/cowallet-categories.png" alt="History by category" width="32%" />
 </p>
 
 ## Quick Start
